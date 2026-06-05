@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relocar — Sua Mudança Simplificada</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--primary:#2563EB;--primary-dark:#1D4ED8;--primary-light:#EFF6FF;--secondary:#10B981;--accent:#F59E0B;--danger:#EF4444;--g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;--g400:#9CA3AF;--g500:#6B7280;--g600:#4B5563;--g700:#374151;--g800:#1F2937;--g900:#111827;--white:#fff;--r:10px;--rl:16px;--rxl:24px;--sh:0 1px 3px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06);--shl:0 10px 15px rgba(0,0,0,.10),0 4px 6px rgba(0,0,0,.05)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--g50);color:var(--g800);min-height:100vh}
+a{color:inherit;text-decoration:none}button{cursor:pointer;border:none;font-family:inherit}input,select,textarea{font-family:inherit}
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}
+.gap8{gap:8px}.gap12{gap:12px}.gap16{gap:16px}.gap24{gap:24px}.wrap{flex-wrap:wrap}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mb8{margin-bottom:8px}.mb16{margin-bottom:16px}
+.text-sm{font-size:13px}.text-g500{color:var(--g500)}.text-g600{color:var(--g600)}.text-center{text-align:center}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:768px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.hide-mobile{display:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--r);font-size:14px;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--g100);color:var(--g700)}.btn-secondary:hover{background:var(--g200)}
+.btn-success{background:var(--secondary);color:#fff}.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}.btn-outline:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--g600)}.btn-ghost:hover{background:var(--g100)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-lg{padding:14px 28px;font-size:16px;border-radius:var(--rl)}.btn-sm{padding:6px 14px;font-size:13px}.btn-full{width:100%}
+.card{background:var(--white);border-radius:var(--rl);box-shadow:var(--sh);padding:24px}.card-sm{padding:16px}
+.input-group{display:flex;flex-direction:column;gap:6px}.input-group label{font-size:13px;font-weight:600;color:var(--g700)}
+.input{width:100%;padding:10px 14px;border:1.5px solid var(--g200);border-radius:var(--r);font-size:14px;outline:none;transition:border-color .15s;background:var(--white)}.input:focus{border-color:var(--primary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.badge-primary{background:var(--primary-light);color:var(--primary)}.badge-success{background:#D1FAE5;color:#065F46}.badge-warning{background:#FEF3C7;color:#92400E}.badge-danger{background:#FEE2E2;color:#991B1B}.badge-gray{background:var(--g100);color:var(--g600)}
+.progress-bar{height:8px;background:var(--g100);border-radius:999px;overflow:hidden}.progress-bar-fill{height:100%;background:var(--primary);border-radius:999px;transition:width .4s}
+.divider{height:1px;background:var(--g200);margin:16px 0}
+.tag{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:12px;border:1.5px solid var(--g200);color:var(--g600);cursor:pointer;transition:all .15s}
+.tag.selected{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.rating{display:flex;gap:4px}.star{font-size:16px;color:var(--g300)}.star.filled{color:#F59E0B}
+#nav{background:var(--white);border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:100}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:22px;font-weight:800;color:var(--primary);letter-spacing:-.5px}.nav-logo span{color:var(--g800)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:999px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;flex-shrink:0}
+#app-layout{display:flex;min-height:calc(100vh - 60px)}
+#sidebar{width:240px;background:var(--white);border-right:1px solid var(--g200);padding:16px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.sidebar-section{font-size:11px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.8px;padding:8px 12px 4px}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);font-size:14px;font-weight:500;color:var(--g600);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.sidebar-link:hover{background:var(--g50);color:var(--g800)}.sidebar-link.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.sidebar-link .icon{font-size:18px;width:20px;text-align:center}
+#main-content{flex:1;padding:24px;max-width:100%;overflow-x:hidden}
+@media(max-width:768px){#sidebar{display:none}#main-content{padding:16px}}
+#bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--g200);padding:8px 0 env(safe-area-inset-bottom,8px);z-index:100}
+.bottom-nav-inner{display:flex;justify-content:space-around}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:var(--r);cursor:pointer;font-size:10px;font-weight:500;color:var(--g500);border:none;background:none;min-width:60px}
+.bottom-nav-item .icon{font-size:22px}.bottom-nav-item.active{color:var(--primary)}
+@media(max-width:768px){#bottom-nav{display:block}#main-content{padding-bottom:80px}}
+#page-landing{max-width:1200px;margin:0 auto;padding:0 24px}
+.hero{padding:80px 0 60px;text-align:center}
+.hero h1{font-size:clamp(32px,5vw,56px);font-weight:800;color:var(--g900);line-height:1.15;letter-spacing:-1px}.hero h1 span{color:var(--primary)}
+.hero p{font-size:18px;color:var(--g500);margin-top:16px;max-width:580px;margin-left:auto;margin-right:auto;line-height:1.6}
+.hero-actions{margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+.hero-stat .num{font-size:32px;font-weight:800;color:var(--primary)}.hero-stat .lbl{font-size:13px;color:var(--g500);margin-top:2px}
+.features-section{padding:60px 0}.features-section h2{text-align:center;font-size:32px;font-weight:800;color:var(--g900)}
+.features-grid{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.feature-card{background:var(--white);border-radius:var(--rl);padding:24px;box-shadow:var(--sh);border:1px solid var(--g100)}
+.feature-icon{width:48px;height:48px;border-radius:var(--r);background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:24px}
+.feature-card h3{font-size:17px;font-weight:700;color:var(--g800);margin-top:14px}.feature-card p{font-size:14px;color:var(--g500);margin-top:6px;line-height:1.55}
+.pricing-section{padding:60px 0}.pricing-section h2{text-align:center;font-size:32px;font-weight:800;color:var(--g900)}
+.pricing-grid{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:960px;margin-left:auto;margin-right:auto}
+.pricing-card{background:var(--white);border-radius:var(--rxl);padding:32px;box-shadow:var(--sh);border:2px solid var(--g200);position:relative}
+.pricing-card.featured{border-color:var(--primary)}.pricing-card .plan-name{font-size:18px;font-weight:700;color:var(--g800)}
+.pricing-card .plan-price{font-size:40px;font-weight:800;color:var(--primary);margin-top:12px}.pricing-card .plan-price span{font-size:16px;font-weight:400;color:var(--g500)}
+.pricing-card ul{margin-top:20px;display:flex;flex-direction:column;gap:10px;list-style:none}
+.pricing-card ul li{font-size:14px;color:var(--g600);display:flex;align-items:center;gap:8px}.pricing-card ul li::before{content:'✓';color:var(--secondary);font-weight:700;flex-shrink:0}
+.plan-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:12px;font-weight:700;padding:4px 14px;border-radius:999px}
+.cta-section{background:var(--primary);border-radius:var(--rxl);padding:60px 40px;text-align:center;margin:40px 0 60px}
+.cta-section h2{font-size:32px;font-weight:800;color:#fff}.cta-section p{font-size:16px;color:rgba(255,255,255,.8);margin-top:8px}
+.landing-footer{border-top:1px solid var(--g200);padding:24px 0;text-align:center;color:var(--g400);font-size:13px;margin-bottom:16px}
+.page-header{margin-bottom:24px}.page-header h1{font-size:26px;font-weight:800;color:var(--g900)}.page-header p{color:var(--g500);margin-top:4px}
+.stat-card{background:var(--white);border-radius:var(--rl);padding:20px;box-shadow:var(--sh);border:1px solid var(--g100)}
+.stat-card .label{font-size:13px;color:var(--g500);font-weight:500}.stat-card .value{font-size:28px;font-weight:800;color:var(--g900);margin-top:4px}.stat-card .sub{font-size:12px;color:var(--g400);margin-top:4px}
+.quick-action{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;background:var(--white);border-radius:var(--rl);box-shadow:var(--sh);cursor:pointer;border:1px solid var(--g100);transition:all .15s;text-align:center}
+.quick-action:hover{border-color:var(--primary);box-shadow:var(--shl)}.quick-action .icon{font-size:28px}.quick-action .label{font-size:13px;font-weight:600;color:var(--g700)}
+.phase-block{background:var(--white);border-radius:var(--rl);box-shadow:var(--sh);border:1px solid var(--g100);overflow:hidden;margin-bottom:16px}
+.phase-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--g50);border-bottom:1px solid var(--g100)}
+.phase-title{font-size:15px;font-weight:700;color:var(--g800);display:flex;align-items:center;gap:10px}.phase-body{padding:8px 0}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:10px 20px;transition:background .1s}.check-item:hover{background:var(--g50)}
+.check-item input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--primary);flex-shrink:0;margin-top:2px}
+.check-item .check-text{flex:1}.check-item .check-label{font-size:14px;color:var(--g800);cursor:pointer}.check-item .check-label.done{text-decoration:line-through;color:var(--g400)}
+.check-item .check-desc{font-size:12px;color:var(--g500);margin-top:2px}.add-item-row{padding:10px 20px 14px}
+.fin-section{background:var(--white);border-radius:var(--rl);padding:20px;box-shadow:var(--sh);border:1px solid var(--g100);margin-bottom:16px}
+.fin-section h3{font-size:15px;font-weight:700;color:var(--g800);margin-bottom:14px}
+.fin-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}.fin-row label{flex:1;font-size:14px;color:var(--g700)}.fin-row .input{max-width:160px}
+.result-card{background:var(--g900);border-radius:var(--rl);padding:24px;color:#fff;margin-bottom:16px}.result-card .big{font-size:36px;font-weight:800;margin-top:4px}
+.country-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:24px}
+.country-btn{background:var(--white);border:2px solid var(--g200);border-radius:var(--rl);padding:14px;text-align:center;cursor:pointer;transition:all .15s}
+.country-btn:hover{border-color:var(--primary)}.country-btn.selected{border-color:var(--primary);background:var(--primary-light)}
+.country-btn .flag{font-size:28px}.country-btn .name{font-size:12px;font-weight:600;margin-top:6px;color:var(--g700)}
+.doc-category{margin-bottom:20px}.doc-category h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--g200)}
+.doc-item{display:flex;gap:12px;padding:10px;border-radius:var(--r);margin-bottom:6px;background:var(--g50)}
+.doc-item .doc-name{font-size:14px;font-weight:600;color:var(--g800)}.doc-item .doc-note{font-size:12px;color:var(--g500);margin-top:2px}
+.info-box{background:var(--primary-light);border-left:4px solid var(--primary);border-radius:0 var(--r) var(--r) 0;padding:12px 16px;margin-bottom:16px;font-size:13px;color:var(--g700);line-height:1.5}
+.pref-section{background:var(--white);border-radius:var(--rl);padding:20px;box-shadow:var(--sh);border:1px solid var(--g100);margin-bottom:16px}
+.pref-section h3{font-size:14px;font-weight:700;color:var(--g700);margin-bottom:12px}.tag-group{display:flex;gap:8px;flex-wrap:wrap}
+.city-card{background:var(--white);border-radius:var(--rl);box-shadow:var(--sh);border:1px solid var(--g100);overflow:hidden;transition:all .15s}
+.city-card:hover{box-shadow:var(--shl);border-color:var(--primary)}
+.city-card-header{padding:16px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.city-card-header h3{font-size:18px;font-weight:700}.city-card-header .country-tag{font-size:12px;opacity:.8;margin-top:2px}
+.city-card-body{padding:16px}.city-metric{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--g100);font-size:13px}.city-metric:last-child{border:none}
+.city-metric .lbl{color:var(--g500)}.city-metric .val{font-weight:600;color:var(--g800)}
+.city-tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.city-tag{background:var(--g100);color:var(--g600);padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.plan-card{background:linear-gradient(135deg,var(--primary),#7C3AED);border-radius:var(--rl);padding:24px;color:#fff}
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-item{background:var(--g900);color:#fff;padding:12px 20px;border-radius:var(--rl);font-size:14px;box-shadow:var(--shl);animation:slideIn .25s;display:flex;align-items:center;gap:8px;max-width:320px}
+.toast-item.success{background:#065F46}.toast-item.error{background:#991B1B}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+#loading-screen{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px}
+.spinner{width:40px;height:40px;border:4px solid var(--g200);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div style="font-size:48px">🌍</div>
+  <div class="spinner"></div>
+  <div style="font-size:16px;font-weight:600;color:var(--g700)">Carregando Relocar...</div>
+</div>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Relo<span>car</span></div>
+    <div class="nav-actions" id="nav-actions"></div>
+  </div>
+</nav>
+
+<div id="page-landing" class="hidden"></div>
+<div id="page-auth" class="hidden"></div>
+
+<div id="app-layout" class="hidden">
+  <aside id="sidebar">
+    <div class="sidebar-section">Principal</div>
+    <button class="sidebar-link" data-page="dashboard"><span class="icon">🏠</span> Dashboard</button>
+    <button class="sidebar-link" data-page="checklist"><span class="icon">✅</span> Meu Checklist</button>
+    <button class="sidebar-link" data-page="financial"><span class="icon">💰</span> Financeiro</button>
+    <div class="sidebar-section" style="margin-top:8px">Descobrir</div>
+    <button class="sidebar-link" data-page="documents"><span class="icon">📄</span> Documentos</button>
+    <button class="sidebar-link" data-page="cities"><span class="icon">🏙️</span> Cidades</button>
+    <button class="sidebar-link" data-page="compare"><span class="icon">⚖️</span> Comparar Países</button>
+    <div style="flex:1"></div>
+    <div class="sidebar-section">Conta</div>
+    <button class="sidebar-link" data-page="profile"><span class="icon">👤</span> Perfil</button>
+    <button class="sidebar-link" id="logout-btn"><span class="icon">🚪</span> Sair</button>
+  </aside>
+  <main id="main-content"></main>
+</div>
+
+<nav id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bottom-nav-item" data-page="dashboard"><span class="icon">🏠</span>Início</button>
+    <button class="bottom-nav-item" data-page="checklist"><span class="icon">✅</span>Checklist</button>
+    <button class="bottom-nav-item" data-page="financial"><span class="icon">💰</span>Finanças</button>
+    <button class="bottom-nav-item" data-page="documents"><span class="icon">📄</span>Docs</button>
+    <button class="bottom-nav-item" data-page="cities"><span class="icon">🏙️</span>Cidades</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// ⚠️  CONFIGURAÇÃO — substitua pelos seus valores
+// ══════════════════════════════════════════════════
+const SUPABASE_URL = 'https://jchpixthljzkpgeyfqqz.supabase.co/rest/v1/';
+const SUPABASE_KEY = 'sb_publishable_FFonIflnMr3qlcZbIycZUg_kP_zKFx3';
+// ══════════════════════════════════════════════════
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── DATA ──────────────────────────────────────────
+const COUNTRIES = {
+  portugal:{flag:'🇵🇹',name:'Portugal',currency:'EUR',lang:'Português',costRange:'€1.200 – €2.500/mês',qol:5,jobs:3,community:5,climate:4,visaTypes:['Visto D7 (Renda Passiva)','Visto D2 (Empreendedor)','Golden Visa','Visto de Nômade Digital','Reagrupamento Familiar'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Traduzida para português por tradutor juramentado.',priority:'Essencial'},{icon:'💍',name:'Certidão de Casamento',note:'Se aplicável. Apostilada e traduzida.',priority:'Se aplicável'}],'Visto e Residência':[{icon:'📝',name:'Formulário de pedido de visto',note:'Preencher no consulado português.',priority:'Essencial'},{icon:'💳',name:'Comprovante de subsistência',note:'Extrato bancário 3 meses (~760€/mês).',priority:'Essencial'},{icon:'🏠',name:'Comprovante de habitação',note:'Contrato de arrendamento em Portugal.',priority:'Essencial'},{icon:'📑',name:'Certidão de antecedentes criminais',note:'Federal e estadual. Apostilada.',priority:'Essencial'},{icon:'🏥',name:'Seguro de saúde internacional',note:'Cobertura mínima de €30.000.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'NIF (Número Fiscal)',note:'Tirar nas Finanças ou consulado.',priority:'Essencial'},{icon:'👥',name:'NISS (Segurança Social)',note:'Para trabalho formal.',priority:'Essencial'},{icon:'📮',name:'Autorização de Residência',note:'Solicitar em até 4 meses da entrada.',priority:'Essencial'}]},cities:['Lisboa','Porto','Braga','Faro','Coimbra','Aveiro'],tip:'Portugal é o destino favorito dos brasileiros pela língua compartilhada e visto acessível. O D7 demora ~3-6 meses.'},
+  usa:{flag:'🇺🇸',name:'Estados Unidos',currency:'USD',lang:'Inglês',costRange:'US$2.500 – US$5.000/mês',qol:5,jobs:5,community:5,climate:3,visaTypes:['Visto B1/B2 (Turismo)','Visto H-1B (Trabalho)','Visto EB-5 (Investidor)','Visto F-1 (Estudante)','Green Card'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Com tradução juramentada para inglês.',priority:'Essencial'}],'Processo de Visto':[{icon:'📝',name:'Formulário DS-160',note:'Preenchido online no site da embaixada.',priority:'Essencial'},{icon:'📸',name:'Foto padrão americano',note:'5x5cm, fundo branco.',priority:'Essencial'},{icon:'🏦',name:'Comprovante financeiro',note:'Extratos bancários.',priority:'Essencial'},{icon:'📑',name:'Certidão de antecedentes criminais',note:'Federal. Apostilada e traduzida.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'SSN (Social Security Number)',note:'Necessário para trabalho e crédito.',priority:'Essencial'},{icon:'🏥',name:'Plano de saúde',note:'Verificar opções pelo empregador.',priority:'Essencial'}]},cities:['Miami','Orlando','New York','Boston','Austin','San Francisco','Atlanta','Chicago'],tip:'O visto H-1B é sorteado e muito disputado. Miami é a cidade mais popular entre brasileiros.'},
+  canada:{flag:'🇨🇦',name:'Canadá',currency:'CAD',lang:'Inglês/Francês',costRange:'CAD$2.000 – CAD$4.500/mês',qol:5,jobs:4,community:4,climate:2,visaTypes:['Express Entry','Provincial Nominee Program (PNP)','Start-up Visa','Student Visa','Work Permit'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Traduzida por tradutor juramentado.',priority:'Essencial'},{icon:'🎓',name:'Diplomas e históricos escolares',note:'Avaliação de credenciais pelo WES pode ser necessária.',priority:'Recomendado'}],'Express Entry':[{icon:'🗣️',name:'Teste de inglês (IELTS)',note:'CLB 7+ para a maioria dos programas.',priority:'Essencial'},{icon:'🎓',name:'Avaliação de credenciais (ECA)',note:'Feita pelo WES ou órgão designado.',priority:'Essencial'},{icon:'💰',name:'Comprovante de fundos',note:'Mínimo ~CAD$13.000.',priority:'Essencial'},{icon:'📑',name:'Certidão de antecedentes criminais',note:'Federal e estadual. Apostilada.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'SIN (Social Insurance Number)',note:'Solicitar no Service Canada.',priority:'Essencial'},{icon:'🏥',name:'Cartão de Saúde Provincial',note:'Período de espera de 3 meses no Ontario.',priority:'Essencial'}]},cities:['Toronto','Vancouver','Montreal','Calgary','Ottawa','Halifax'],tip:'Ter oferta de emprego canadense vale 200 pontos extras no Express Entry!'},
+  germany:{flag:'🇩🇪',name:'Alemanha',currency:'EUR',lang:'Alemão',costRange:'€1.500 – €3.000/mês',qol:5,jobs:5,community:2,climate:2,visaTypes:['Chancenkarte (Oportunidade)','Visto de Trabalho Qualificado','Blue Card EU','Visto de Estudante','Visto de Procura de Emprego'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'6 meses de validade mínima.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Traduzida para alemão.',priority:'Essencial'},{icon:'🎓',name:'Diplomas reconhecidos',note:'Verificar em anabin.kmk.org.',priority:'Essencial'}],'Visto e Permissão':[{icon:'💼',name:'Contrato de trabalho ou oferta formal',note:'Salário mínimo para Blue Card ~€43k/ano.',priority:'Essencial'},{icon:'🏥',name:'Seguro de saúde',note:'Obrigatório: TK, AOK ou plano privado.',priority:'Essencial'},{icon:'🏦',name:'Conta bloqueada (Sperrkonto)',note:'~€11.208/ano para o processo de visto.',priority:'Essencial'}],'Após Chegada':[{icon:'📮',name:'Anmeldung (Registro)',note:'Obrigatório em até 2 semanas.',priority:'Essencial'},{icon:'🔢',name:'Tax ID (Steuer-ID)',note:'Enviado pelo correio após o Anmeldung.',priority:'Essencial'}]},cities:['Berlim','Munique','Hamburgo','Frankfurt','Colônia','Stuttgart'],tip:'A Chancenkarte (2024) permite buscar emprego na Alemanha por 1 ano. Exige pontuação mínima de 6 pontos.'},
+  uk:{flag:'🇬🇧',name:'Reino Unido',currency:'GBP',lang:'Inglês',costRange:'£2.000 – £4.000/mês',qol:4,jobs:5,community:3,climate:2,visaTypes:['Skilled Worker Visa','Graduate Visa','Innovator Founder Visa','Youth Mobility Scheme','Student Visa'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Com tradução juramentada para inglês.',priority:'Essencial'}],'Skilled Worker Visa':[{icon:'📝',name:'Certificate of Sponsorship (CoS)',note:'Fornecido pelo empregador.',priority:'Essencial'},{icon:'🗣️',name:'Comprovante de inglês (B1)',note:'IELTS, TOEFL.',priority:'Essencial'},{icon:'💰',name:'Comprovante de fundos',note:'Mínimo £1.270 por 28 dias.',priority:'Essencial'}],'Após Chegada':[{icon:'📮',name:'BRP (Biometric Residence Permit)',note:'Coletar nos Correios indicado na chegada.',priority:'Essencial'},{icon:'🔢',name:'National Insurance Number (NIN)',note:'Necessário para trabalhar.',priority:'Essencial'}]},cities:['Londres','Manchester','Edimburgo','Bristol','Birmingham','Glasgow'],tip:'O NHS está disponível via IHS pago durante o pedido de visto.'},
+  australia:{flag:'🇦🇺',name:'Austrália',currency:'AUD',lang:'Inglês',costRange:'AUD$2.500 – AUD$5.000/mês',qol:5,jobs:4,community:3,climate:5,visaTypes:['Skilled Independent (189)','Skilled Nominated (190)','Working Holiday (WHV/417)','Employer Sponsored (482)','Student Visa'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'🎓',name:'Skills Assessment',note:'Feita por órgão conforme a profissão.',priority:'Essencial'}],'Visto Qualificado':[{icon:'🗣️',name:'Teste de inglês (IELTS/PTE)',note:'IELTS 6.0 mínimo.',priority:'Essencial'},{icon:'💯',name:'Pontuação mínima 65 pontos',note:'Sistema SkillSelect.',priority:'Essencial'},{icon:'🏥',name:'Exame médico',note:'Por médico credenciado pelo governo.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'TFN (Tax File Number)',note:'Solicitar no ATO online.',priority:'Essencial'},{icon:'💚',name:'Medicare Card',note:'Para visto permanente.',priority:'Essencial'}]},cities:['Sydney','Melbourne','Brisbane','Perth','Adelaide','Gold Coast'],tip:'O WHV é ideal para quem tem até 30 anos. Permite trabalhar e estudar por até 2 anos.'},
+  spain:{flag:'🇪🇸',name:'Espanha',currency:'EUR',lang:'Espanhol',costRange:'€1.100 – €2.200/mês',qol:4,jobs:3,community:4,climate:5,visaTypes:['Visto de Nômade Digital','Autorização de Residência Lucrativa','Visto de Estudante','Reagrupamento Familiar','Golden Visa'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 1 ano de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Traduzida para espanhol.',priority:'Essencial'}],'Visto Nômade Digital':[{icon:'💼',name:'Contrato(s) de trabalho remoto',note:'Para empresa(s) fora da Espanha.',priority:'Essencial'},{icon:'💰',name:'Comprovante de renda',note:'Mínimo €2.334/mês.',priority:'Essencial'},{icon:'📑',name:'Certidão de antecedentes criminais',note:'Federal. Apostilada.',priority:'Essencial'},{icon:'🏥',name:'Seguro de saúde privado',note:'Cobertura completa na Espanha.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'NIE',note:'Solicitar na Policía Nacional.',priority:'Essencial'},{icon:'📮',name:'Empadronamiento',note:'Registro no ayuntamiento.',priority:'Essencial'}]},cities:['Madrid','Barcelona','Valencia','Sevilha','Málaga','Bilbao'],tip:'A Espanha tem um dos processos mais lentos. Inicie 6 a 9 meses antes.'},
+  uae:{flag:'🇦🇪',name:'Emirados Árabes',currency:'AED',lang:'Árabe/Inglês',costRange:'AED$8.000 – AED$20.000/mês',qol:4,jobs:5,community:3,climate:4,visaTypes:['Golden Visa UAE','Freelance Permit','Remote Work Visa','Employment Visa','Investor Visa'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses. Cópias coloridas.',priority:'Essencial'},{icon:'🎓',name:'Diplomas certificados',note:'Autenticados no MOFA do Brasil.',priority:'Essencial'}],'Processo de Visto':[{icon:'💼',name:'Contrato de trabalho',note:'Pelo patrocinador (empresa contratante).',priority:'Essencial'},{icon:'🏥',name:'Exame médico',note:'Nos centros autorizados no UAE.',priority:'Essencial'},{icon:'📑',name:'Certidão de antecedentes criminais',note:'Do Brasil. Apostilada.',priority:'Essencial'}],'Após Chegada':[{icon:'🪪',name:'Emirates ID',note:'Documento essencial para tudo.',priority:'Essencial'},{icon:'🏦',name:'Conta bancária UAE',note:'Necessita Emirates ID.',priority:'Essencial'}]},cities:['Dubai','Abu Dhabi','Sharjah','Ajman'],tip:'Dubai não tem imposto de renda para pessoas físicas!'},
+  italy:{flag:'🇮🇹',name:'Itália',currency:'EUR',lang:'Italiano',costRange:'€1.200 – €2.600/mês',qol:4,jobs:3,community:3,climate:5,visaTypes:['Cidadania Italiana (Jus Sanguinis)','Visto de Trabalho','Visto de Nômade Digital','Visto de Estudante','Reagrupamento Familiar'],docs:{'Documentos Pessoais':[{icon:'🪪',name:'Passaporte válido',note:'Mínimo 6 meses de validade.',priority:'Essencial'},{icon:'📋',name:'Certidão de Nascimento apostilada',note:'Traduzida para italiano.',priority:'Essencial'},{icon:'💍',name:'Certidão de Casamento',note:'Se aplicável. Apostilada.',priority:'Se aplicável'}],'Cidadania por Descendência (Jus Sanguinis)':[{icon:'🌳',name:'Documentos do antepassado italiano',note:'Certidão de nascimento e saída da Itália.',priority:'Essencial'},{icon:'📜',name:'Cadeia genealógica completa',note:'Certidões de nascimento e casamento de cada geração.',priority:'Essencial'},{icon:'🏛️',name:'Apostila de Haia em todos os documentos',note:'+ tradução juramentada.',priority:'Essencial'}],'Visto de Trabalho':[{icon:'📋',name:'Nulla Osta',note:'Emitido pelo empregador através do Sportello Unico.',priority:'Essencial'},{icon:'💰',name:'Comprovante de renda',note:'Mínimo ~€8.500/ano.',priority:'Essencial'},{icon:'🏥',name:'Seguro de saúde',note:'Até regularizar o SSN.',priority:'Essencial'}],'Após Chegada':[{icon:'🔢',name:'Codice Fiscale',note:'Tirar na Agenzia delle Entrate ou consulado.',priority:'Essencial'},{icon:'📮',name:'Permesso di Soggiorno',note:'Em até 8 dias úteis da chegada.',priority:'Essencial'},{icon:'🏛️',name:'Iscrizione Anagrafe',note:'Registro no município.',priority:'Essencial'}]},cities:['Roma','Milão','Florença','Turim','Nápoles','Bolonha'],tip:'Muitos brasileiros têm direito à cidadania italiana por Jus Sanguinis — pode ser o caminho mais rápido para a Europa!'},
+};
+
+const CITY_DB = [
+  {city:'Lisboa',country:'portugal',flag:'🇵🇹',cost:'Médio-Alto',costVal:3,climate:'Ameno',climateVal:4,jobs:'Médio',jobsVal:3,br_community:'Muito Alta',brVal:5,tags:['Visto D7','Comunidade BR','Capital'],desc:'Capital com a maior comunidade brasileira de Portugal.',monthly:'€1.800 – €2.800'},
+  {city:'Porto',country:'portugal',flag:'🇵🇹',cost:'Médio',costVal:4,climate:'Ameno',climateVal:3,jobs:'Médio',jobsVal:3,br_community:'Alta',brVal:4,tags:['Mais barato','Gastronomia','Rio Douro'],desc:'Segunda maior cidade, mais acessível que Lisboa.',monthly:'€1.400 – €2.200'},
+  {city:'Braga',country:'portugal',flag:'🇵🇹',cost:'Baixo-Médio',costVal:5,climate:'Ameno',climateVal:3,jobs:'Médio',jobsVal:3,br_community:'Média',brVal:3,tags:['Universidades','Jovem','Custo baixo'],desc:'Cidade universitária jovem. Custo bem abaixo de Lisboa.',monthly:'€1.100 – €1.700'},
+  {city:'Faro',country:'portugal',flag:'🇵🇹',cost:'Médio',costVal:4,climate:'Quente',climateVal:5,jobs:'Baixo',jobsVal:2,br_community:'Média',brVal:3,tags:['Algarve','Praia','Nômades digitais'],desc:'Capital do Algarve. Clima quente e praias lindas.',monthly:'€1.200 – €1.900'},
+  {city:'Miami',country:'usa',flag:'🇺🇸',cost:'Alto',costVal:2,climate:'Tropical',climateVal:5,jobs:'Alto',jobsVal:4,br_community:'Muito Alta',brVal:5,tags:['Comunidade latina','Praia','Negócios'],desc:'Capital latina dos EUA. Vibe brasileira forte.',monthly:'US$3.500 – US$5.000'},
+  {city:'Orlando',country:'usa',flag:'🇺🇸',cost:'Médio-Alto',costVal:3,climate:'Tropical',climateVal:5,jobs:'Médio-Alto',jobsVal:3,br_community:'Alta',brVal:4,tags:['Família','Custo menor','Comunidade BR'],desc:'Ótima para famílias. Menor custo que Miami.',monthly:'US$2.800 – US$4.000'},
+  {city:'New York',country:'usa',flag:'🇺🇸',cost:'Muito Alto',costVal:1,climate:'Variado',climateVal:3,jobs:'Muito Alto',jobsVal:5,br_community:'Alta',brVal:4,tags:['Finanças','Diversidade','Ícone'],desc:'A cidade mais icônica do mundo. Salários altíssimos.',monthly:'US$4.500 – US$7.000'},
+  {city:'Boston',country:'usa',flag:'🇺🇸',cost:'Muito Alto',costVal:1,climate:'Frio',climateVal:2,jobs:'Muito Alto',jobsVal:5,br_community:'Alta',brVal:4,tags:['Universidades','Saúde','Tech'],desc:'Hub acadêmico: Harvard, MIT. Grande comunidade BR.',monthly:'US$3.800 – US$5.500'},
+  {city:'Austin',country:'usa',flag:'🇺🇸',cost:'Alto',costVal:2,climate:'Quente',climateVal:4,jobs:'Muito Alto',jobsVal:5,br_community:'Baixa-Média',brVal:2,tags:['Tech','Sem imposto estadual','Startups'],desc:'Capital do tech americano. Sem imposto estadual.',monthly:'US$3.000 – US$4.500'},
+  {city:'Toronto',country:'canada',flag:'🇨🇦',cost:'Alto',costVal:2,climate:'Frio',climateVal:2,jobs:'Muito Alto',jobsVal:5,br_community:'Média',brVal:3,tags:['Diversidade','Tech','Finanças'],desc:'Maior mercado de trabalho do Canadá.',monthly:'CAD$2.800 – CAD$4.500'},
+  {city:'Vancouver',country:'canada',flag:'🇨🇦',cost:'Alto',costVal:2,climate:'Ameno',climateVal:3,jobs:'Alto',jobsVal:4,br_community:'Média',brVal:3,tags:['Natureza','Tech','Menos frio'],desc:'Inverno mais suave. Natureza exuberante.',monthly:'CAD$2.500 – CAD$4.000'},
+  {city:'Montreal',country:'canada',flag:'🇨🇦',cost:'Médio',costVal:4,climate:'Frio',climateVal:1,jobs:'Alto',jobsVal:4,br_community:'Baixa-Média',brVal:2,tags:['Francês','Cultura','Custo menor'],desc:'Cultura europeia e americana. Custo menor que Toronto.',monthly:'CAD$2.000 – CAD$3.200'},
+  {city:'Calgary',country:'canada',flag:'🇨🇦',cost:'Médio-Alto',costVal:3,climate:'Frio',climateVal:2,jobs:'Alto',jobsVal:4,br_community:'Baixa',brVal:2,tags:['Sem imposto provincial','Energia','Montanhas'],desc:'Sem imposto provincial. Forte no setor de energia.',monthly:'CAD$2.200 – CAD$3.500'},
+  {city:'Berlim',country:'germany',flag:'🇩🇪',cost:'Médio',costVal:4,climate:'Frio',climateVal:2,jobs:'Alto',jobsVal:5,br_community:'Baixa',brVal:2,tags:['Startup hub','Arte','Inglês aceito'],desc:'Capital europeia das startups. Aluguel razoável.',monthly:'€1.800 – €2.800'},
+  {city:'Munique',country:'germany',flag:'🇩🇪',cost:'Alto',costVal:2,climate:'Frio',climateVal:2,jobs:'Muito Alto',jobsVal:5,br_community:'Baixa',brVal:2,tags:['BMW','Siemens','Salários altos'],desc:'Centro industrial da Alemanha. Salários muito altos.',monthly:'€2.200 – €3.500'},
+  {city:'Hamburgo',country:'germany',flag:'🇩🇪',cost:'Médio-Alto',costVal:3,climate:'Frio',climateVal:2,jobs:'Alto',jobsVal:4,br_community:'Baixa',brVal:2,tags:['Porto','Comércio','Cosmopolita'],desc:'Forte em comércio internacional e setor marítimo.',monthly:'€1.900 – €3.000'},
+  {city:'Frankfurt',country:'germany',flag:'🇩🇪',cost:'Alto',costVal:2,climate:'Frio',climateVal:2,jobs:'Muito Alto',jobsVal:5,br_community:'Baixa',brVal:2,tags:['BCE','Finanças','Hub aéreo'],desc:'Capital financeira da Europa. Banco Central Europeu.',monthly:'€2.000 – €3.200'},
+  {city:'Londres',country:'uk',flag:'🇬🇧',cost:'Muito Alto',costVal:1,climate:'Frio/Nublado',climateVal:2,jobs:'Muito Alto',jobsVal:5,br_community:'Alta',brVal:4,tags:['Finanças','NHS','Diversidade'],desc:'Um dos maiores mercados de trabalho do mundo.',monthly:'£2.500 – £4.500'},
+  {city:'Manchester',country:'uk',flag:'🇬🇧',cost:'Médio-Alto',costVal:3,climate:'Frio',climateVal:2,jobs:'Alto',jobsVal:4,br_community:'Média',brVal:3,tags:['Futebol','Tech','Mais barato'],desc:'Custo muito abaixo de Londres. Forte em tech.',monthly:'£1.800 – £2.800'},
+  {city:'Edimburgo',country:'uk',flag:'🇬🇧',cost:'Alto',costVal:2,climate:'Frio',climateVal:2,jobs:'Alto',jobsVal:4,br_community:'Baixa',brVal:2,tags:['Castelo','História','Escócia'],desc:'Capital da Escócia. Forte setor financeiro.',monthly:'£2.000 – £3.000'},
+  {city:'Sydney',country:'australia',flag:'🇦🇺',cost:'Muito Alto',costVal:1,climate:'Quente',climateVal:5,jobs:'Muito Alto',jobsVal:5,br_community:'Média',brVal:3,tags:['Praia','Opera House','Qualidade de vida'],desc:'Uma das mais caras mas salários compensam.',monthly:'AUD$3.500 – AUD$5.500'},
+  {city:'Melbourne',country:'australia',flag:'🇦🇺',cost:'Alto',costVal:2,climate:'Ameno',climateVal:3,jobs:'Muito Alto',jobsVal:5,br_community:'Média',brVal:3,tags:['Arte','Café','Educação'],desc:'Capital cultural da Austrália.',monthly:'AUD$3.000 – AUD$4.800'},
+  {city:'Brisbane',country:'australia',flag:'🇦🇺',cost:'Médio-Alto',costVal:3,climate:'Quente',climateVal:5,jobs:'Alto',jobsVal:4,br_community:'Baixa-Média',brVal:2,tags:['Copa 2032','Crescimento','Sol'],desc:'Em forte crescimento. Sede Copa 2032.',monthly:'AUD$2.500 – AUD$4.000'},
+  {city:'Perth',country:'australia',flag:'🇦🇺',cost:'Alto',costVal:2,climate:'Quente',climateVal:5,jobs:'Alto',jobsVal:4,br_community:'Baixa',brVal:2,tags:['Mineração','Praias','Salários altos'],desc:'Altíssimos salários na mineração. Sol garantido.',monthly:'AUD$2.800 – AUD$4.200'},
+  {city:'Madrid',country:'spain',flag:'🇪🇸',cost:'Médio-Alto',costVal:3,climate:'Quente/Frio',climateVal:3,jobs:'Alto',jobsVal:4,br_community:'Alta',brVal:4,tags:['Capital','Museus','Negócios'],desc:'Maior mercado de trabalho da Espanha.',monthly:'€1.600 – €2.600'},
+  {city:'Barcelona',country:'spain',flag:'🇪🇸',cost:'Médio-Alto',costVal:3,climate:'Quente',climateVal:5,jobs:'Médio-Alto',jobsVal:3,br_community:'Alta',brVal:4,tags:['Praia','Gaudí','Nômades digitais'],desc:'Favorita dos brasileiros. Sol, mar e cultura.',monthly:'€1.700 – €2.700'},
+  {city:'Valencia',country:'spain',flag:'🇪🇸',cost:'Médio',costVal:4,climate:'Quente',climateVal:5,jobs:'Médio',jobsVal:3,br_community:'Média',brVal:3,tags:['Paella','Praia','Custo menor'],desc:'Custo mais baixo que Madrid e Barcelona.',monthly:'€1.300 – €2.100'},
+  {city:'Málaga',country:'spain',flag:'🇪🇸',cost:'Médio',costVal:4,climate:'Muito Quente',climateVal:5,jobs:'Médio',jobsVal:3,br_community:'Média',brVal:3,tags:['Costa do Sol','Nômades digitais','Praia'],desc:'Paraíso dos nômades digitais.',monthly:'€1.300 – €2.000'},
+  {city:'Dubai',country:'uae',flag:'🇦🇪',cost:'Alto',costVal:2,climate:'Muito Quente',climateVal:3,jobs:'Muito Alto',jobsVal:5,br_community:'Baixa-Média',brVal:2,tags:['Zero imposto','Luxo','Negócios'],desc:'Sem imposto de renda. Salários altos.',monthly:'AED$12.000 – AED$22.000'},
+  {city:'Abu Dhabi',country:'uae',flag:'🇦🇪',cost:'Alto',costVal:2,climate:'Muito Quente',climateVal:3,jobs:'Alto',jobsVal:4,br_community:'Baixa',brVal:2,tags:['Capital','Petróleo','Governo'],desc:'Capital dos Emirados. Foco em energia.',monthly:'AED$11.000 – AED$20.000'},
+  {city:'Roma',country:'italy',flag:'🇮🇹',cost:'Médio-Alto',costVal:3,climate:'Quente',climateVal:5,jobs:'Médio',jobsVal:3,br_community:'Média',brVal:3,tags:['História','Vaticano','Gastronomia'],desc:'A Cidade Eterna.',monthly:'€1.600 – €2.600'},
+  {city:'Milão',country:'italy',flag:'🇮🇹',cost:'Alto',costVal:2,climate:'Frio/Quente',climateVal:3,jobs:'Muito Alto',jobsVal:5,br_community:'Baixa-Média',brVal:2,tags:['Moda','Finanças','Design'],desc:'Capital econômica da Itália.',monthly:'€2.000 – €3.200'},
+  {city:'Florença',country:'italy',flag:'🇮🇹',cost:'Médio',costVal:3,climate:'Quente',climateVal:4,jobs:'Médio',jobsVal:3,br_community:'Baixa',brVal:2,tags:['Renascimento','Arte','Moda'],desc:'Berço do Renascimento.',monthly:'€1.400 – €2.200'},
+  {city:'Nápoles',country:'italy',flag:'🇮🇹',cost:'Baixo-Médio',costVal:5,climate:'Quente',climateVal:5,jobs:'Baixo',jobsVal:2,br_community:'Baixa',brVal:2,tags:['Pizza original','Sul da Itália','Mais barata'],desc:'A mais acessível das grandes cidades italianas.',monthly:'€1.000 – €1.600'},
+  {city:'Bolonha',country:'italy',flag:'🇮🇹',cost:'Médio',costVal:3,climate:'Ameno',climateVal:3,jobs:'Médio',jobsVal:3,br_community:'Baixa',brVal:2,tags:['Universidade mais antiga','Gastronomia','Jovem'],desc:'Universidade mais antiga do mundo (1088).',monthly:'€1.400 – €2.100'},
+];
+
+const CHECKLIST_TEMPLATE = [
+  {phase:'6+ meses antes',icon:'🗺️',items:[{id:'p1_1',label:'Definir país e cidade de destino',desc:'Pesquise qualidade de vida, custo e oportunidades'},{id:'p1_2',label:'Estudar os tipos de visto disponíveis',desc:'Verifique qual visto se encaixa no seu perfil'},{id:'p1_3',label:'Calcular orçamento total da mudança',desc:'Use nossa calculadora financeira'},{id:'p1_4',label:'Avaliar situação financeira atual',desc:'Poupança, dívidas, renda'},{id:'p1_5',label:'Aprender ou aperfeiçoar o idioma',desc:'Inscreva-se em cursos presenciais ou online'}]},
+  {phase:'3-6 meses antes',icon:'📋',items:[{id:'p2_1',label:'Solicitar passaporte (ou renovar)',desc:'Prazo de emissão: até 6 semanas'},{id:'p2_2',label:'Tirar certidão de nascimento atualizada',desc:'Cartório de registro civil'},{id:'p2_3',label:'Solicitar apostilamento dos documentos',desc:'Apostila de Haia em cartório'},{id:'p2_4',label:'Contratar tradutor juramentado',desc:'Para documentos que exigem tradução oficial'},{id:'p2_5',label:'Solicitar certidão de antecedentes criminais',desc:'Federal (DPF online) e estadual'},{id:'p2_6',label:'Abrir conta em banco internacional',desc:'Wise, Nomad ou conta no banco do país destino'},{id:'p2_7',label:'Dar entrada no pedido de visto',desc:'Consulado ou plataforma online oficial'}]},
+  {phase:'1-3 meses antes',icon:'📦',items:[{id:'p3_1',label:'Decidir o que levar, vender e descartar',desc:'Itens pesados geralmente não valem o frete'},{id:'p3_2',label:'Contratar empresa de mudança internacional',desc:'Pesquise ao menos 3 orçamentos'},{id:'p3_3',label:'Fechar ou transferir planos (telefone, internet)',desc:''},{id:'p3_4',label:'Alugar imóvel no destino (ou reservar Airbnb)',desc:'Chegue com pelo menos 1 mês garantido'},{id:'p3_5',label:'Comprar passagens aéreas',desc:'Verifique franquia de bagagem extra'},{id:'p3_6',label:'Contratar seguro de saúde internacional',desc:'Fundamental para o processo de visto'}]},
+  {phase:'2-4 semanas antes',icon:'🧹',items:[{id:'p4_1',label:'Cancelar assinaturas e serviços locais',desc:'Streaming, academias, clubes'},{id:'p4_2',label:'Atualizar endereço nos cadastros importantes',desc:'Receita Federal, bancos'},{id:'p4_3',label:'Organizar documentos físicos em pasta de viagem',desc:'Originais + cópias de tudo'},{id:'p4_4',label:'Transferir ou sacar FGTS e PIS (se aplicável)',desc:''},{id:'p4_5',label:'Despedidas de familiares e amigos',desc:''}]},
+  {phase:'Dia da mudança',icon:'✈️',items:[{id:'p5_1',label:'Confirmar transporte de bagagens',desc:''},{id:'p5_2',label:'Levar documentos na bagagem de mão',desc:'Nunca despache documentos importantes'},{id:'p5_3',label:'Fotografar o imóvel antes de sair',desc:'Comprovação do estado de entrega'}]},
+  {phase:'Após chegada',icon:'🏠',items:[{id:'p6_1',label:'Registro de residência no país',desc:'Ex: Anmeldung na Alemanha, Empadronamiento na Espanha'},{id:'p6_2',label:'Abrir conta bancária local',desc:''},{id:'p6_3',label:'Tirar número fiscal local',desc:'NIF, SSN, SIN, TFN etc.'},{id:'p6_4',label:'Instalar chip de telefone local',desc:''},{id:'p6_5',label:'Declarar saída definitiva do Brasil (Receita Federal)',desc:'DSDP no site da Receita — evite problemas futuros'}]},
+];
+
+// ── STATE ──────────────────────────────────────────
+const S = {
+  user: null,
+  page: 'landing',
+  authMode: 'login',
+  userData: null,
+  selectedCountry: 'portugal',
+  cityFilters: {budget:null,climate:null,jobs:null,br:null,country:null},
+  compareCountries: ['portugal','germany'],
+};
+
+// ── DATA HELPERS ───────────────────────────────────
+function getDefaultData(){
+  const cl={};
+  CHECKLIST_TEMPLATE.forEach(p=>p.items.forEach(i=>cl[i.id]=false));
+  return {
+    checklist:cl, customTasks:[],
+    financial:{frete:0,passagem:0,bagagem:0,caucao:0,priMes:0,mobilia:0,taxaVisto:0,traducao:0,apostila:0,outros:0,rendaMensal:0,custoVida:0,reserva:3,destino:'',descricao:''},
+    plan:{type:'trial',start:Date.now()}
+  };
+}
+
+function getUserData(){ return S.userData || getDefaultData(); }
+
+function setUserData(ud){
+  S.userData = ud;
+  scheduleServerSave();
+}
+
+let _saveTimer=null;
+function scheduleServerSave(){
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(flushSave, 1400);
+}
+
+async function flushSave(){
+  if(!S.user||!S.userData) return;
+  try {
+    await db.from('user_data').upsert({
+      user_id: S.user.id,
+      checklist: S.userData.checklist||{},
+      custom_tasks: S.userData.customTasks||[],
+      financial: S.userData.financial||{},
+      updated_at: new Date().toISOString()
+    });
+  } catch(e){ console.warn('Supabase save error:',e); }
+}
+
+async function loadUserData(){
+  if(!S.user) return;
+  const def = getDefaultData();
+  try {
+    const [{data:profile},{data:ud}] = await Promise.all([
+      db.from('profiles').select('plan,plan_start').eq('id',S.user.id).single(),
+      db.from('user_data').select('*').eq('user_id',S.user.id).single()
+    ]);
+    S.userData = {
+      checklist: ud?.checklist || def.checklist,
+      customTasks: ud?.custom_tasks || [],
+      financial: ud?.financial || def.financial,
+      plan: { type: profile?.plan||'trial', start: profile?.plan_start ? new Date(profile.plan_start).getTime() : Date.now() }
+    };
+  } catch(e){
+    S.userData = def;
+    scheduleServerSave();
+  }
+}
+
+// ── AUTH ───────────────────────────────────────────
+async function register(name,email,password){
+  const {data,error} = await db.auth.signUp({email,password,options:{data:{name}}});
+  if(error) return error.message;
+  if(data.user){
+    S.user = {id:data.user.id,email:data.user.email,name};
+    await loadUserData();
+  }
+  return null;
+}
+
+async function login(email,password){
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error) return error.message;
+  const name = data.user.user_metadata?.name || email.split('@')[0];
+  S.user = {id:data.user.id,email:data.user.email,name};
+  await loadUserData();
+  return null;
+}
+
+async function logout(){
+  clearTimeout(_saveTimer);
+  await flushSave();
+  await db.auth.signOut();
+  S.user=null; S.userData=null;
+  navigate('landing');
+}
+
+async function checkSession(){
+  const {data} = await db.auth.getSession();
+  if(data?.session?.user){
+    const u = data.session.user;
+    S.user = {id:u.id, email:u.email, name:u.user_metadata?.name||u.email.split('@')[0]};
+    await loadUserData();
+    return true;
+  }
+  return false;
+}
+
+// ── HELPERS ────────────────────────────────────────
+function fmt(n){ return 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function toast(msg,type=''){
+  const el=document.createElement('div');
+  el.className='toast-item'+(type?' '+type:'');
+  el.innerHTML=(type==='success'?'✅ ':type==='error'?'❌ ':'')+msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+function navigate(page){ S.page=page; render(); }
+
+function stars(n,max=5){
+  let s='';for(let i=1;i<=max;i++) s+=`<span class="star${i<=n?' filled':''}">★</span>`;
+  return `<div class="rating">${s}</div>`;
+}
+
+function showLoading(){ document.getElementById('loading-screen').classList.remove('hidden'); }
+function hideLoading(){ document.getElementById('loading-screen').classList.add('hidden'); }
+
+// ── RENDER NAV ──────────────────────────────────────
+function renderNav(){
+  const actions=document.getElementById('nav-actions');
+  if(!S.user){
+    actions.innerHTML=`<button class="btn btn-ghost btn-sm" onclick="S.authMode='login';navigate('auth')">Entrar</button>
+    <button class="btn btn-primary btn-sm" onclick="S.authMode='register';navigate('auth')">Começar grátis</button>`;
+  } else {
+    const ud=getUserData();
+    const d=Math.ceil((Date.now()-(ud.plan?.start||Date.now()))/(1000*60*60*24));
+    const tl=Math.max(0,7-d);
+    actions.innerHTML=`${tl>0?`<span class="badge badge-warning">Trial: ${tl} dias</span>`:''}<div class="avatar" title="${S.user.name}">${S.user.name[0].toUpperCase()}</div>`;
+  }
+}
+
+// ── LANDING ────────────────────────────────────────
+function renderLanding(){
+  document.getElementById('page-landing').innerHTML=`
+  <div class="hero">
+    <div class="badge badge-primary mb8" style="display:inline-flex">✨ Backend real com Supabase</div>
+    <h1>Sua mudança para outro<br><span>país ou cidade</span> simplificada</h1>
+    <p>Planejamento financeiro, checklist, guia de documentos e sugestão de cidades. Dados salvos na nuvem — acesse de qualquer dispositivo.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="S.authMode='register';navigate('auth')">🚀 Começar gratuitamente</button>
+      <button class="btn btn-outline btn-lg" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Ver funcionalidades</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">9</div><div class="lbl">Países cobertos</div></div>
+      <div class="hero-stat"><div class="num">35+</div><div class="lbl">Cidades mapeadas</div></div>
+      <div class="hero-stat"><div class="num">☁️</div><div class="lbl">Dados na nuvem</div></div>
+      <div class="hero-stat"><div class="num">100%</div><div class="lbl">Para brasileiros</div></div>
+    </div>
+  </div>
+  <section class="features-section" id="features">
+    <h2>Tudo que você precisa para a mudança perfeita</h2>
+    <div class="features-grid" style="margin-top:40px">
+      ${[['✅','Checklist Inteligente','40+ tarefas em 6 fases. Adicione suas próprias tarefas personalizadas.'],
+         ['💰','Planejamento Financeiro','Calculadora completa com frete, moradia, documentação e reserva de emergência.'],
+         ['📄','Guia de Documentos','Documentos necessários para 9 países com prioridade e dicas.'],
+         ['🏙️','Sugestão de Cidades','35+ cidades com filtros por orçamento, clima e mercado de trabalho.'],
+         ['⚖️','Comparador de Países','Compare 2 países lado a lado em qualquer combinação.'],
+         ['☁️','Dados na Nuvem','Login real com Supabase. Acesse do celular ou PC, sempre sincronizado.']
+        ].map(([icon,title,desc])=>`
+      <div class="feature-card"><div class="feature-icon">${icon}</div><h3>${title}</h3><p>${desc}</p></div>`).join('')}
+    </div>
+  </section>
+  <div class="cta-section">
+    <h2>Pronto para começar sua nova vida?</h2>
+    <p>Dados salvos na nuvem. Acesse de qualquer dispositivo.</p>
+    <button class="btn btn-lg mt24" style="background:#fff;color:var(--primary)" onclick="S.authMode='register';navigate('auth')">🚀 Criar conta grátis</button>
+  </div>
+  <footer class="landing-footer">© 2024 Relocar • Feito com ❤️ para brasileiros no mundo</footer>`;
+}
+
+// ── AUTH PAGE ──────────────────────────────────────
+function renderAuth(){
+  const isLogin=S.authMode==='login';
+  document.getElementById('page-auth').innerHTML=`
+  <div style="min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="card" style="width:100%;max-width:420px">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:36px">🌍</div>
+        <h2 style="font-size:24px;font-weight:800;margin-top:8px">${isLogin?'Bem-vindo de volta':'Comece sua jornada'}</h2>
+        <p style="color:var(--g500);margin-top:4px;font-size:14px">${isLogin?'Entre na sua conta Relocar':'7 dias grátis, sem cartão'}</p>
+      </div>
+      <div id="auth-error" class="hidden" style="background:#FEE2E2;color:#991B1B;padding:10px 14px;border-radius:var(--r);font-size:13px;margin-bottom:16px"></div>
+      ${!isLogin?`<div class="input-group mb8"><label>Nome completo</label><input class="input" id="auth-name" type="text" placeholder="Maria Silva" autocomplete="name"></div>`:''}
+      <div class="input-group mb8"><label>E-mail</label><input class="input" id="auth-email" type="email" placeholder="maria@email.com" autocomplete="email"></div>
+      <div class="input-group" style="margin-bottom:20px"><label>Senha</label><input class="input" id="auth-pass" type="password" placeholder="Mínimo 6 caracteres"></div>
+      <button id="auth-submit" class="btn btn-primary btn-full btn-lg" onclick="submitAuth()">${isLogin?'Entrar na conta':'Criar conta grátis'}</button>
+      <div class="divider"></div>
+      <p style="text-align:center;font-size:14px;color:var(--g500)">${isLogin?'Não tem conta?':'Já tem conta?'}
+        <a href="#" onclick="S.authMode='${isLogin?'register':'login'}';renderAuth();return false" style="color:var(--primary);font-weight:600">${isLogin?'Cadastre-se':'Entrar'}</a></p>
+      <p style="text-align:center;margin-top:12px"><a href="#" onclick="navigate('landing');return false" style="font-size:13px;color:var(--g400)">← Voltar ao início</a></p>
+    </div>
+  </div>`;
+  setTimeout(()=>{ const e=document.getElementById('auth-email'); if(e) e.focus(); },50);
+}
+
+async function submitAuth(){
+  const btn=document.getElementById('auth-submit');
+  if(btn){btn.disabled=true;btn.textContent='Aguarde...';}
+  const email=(document.getElementById('auth-email')?.value||'').trim();
+  const pass=document.getElementById('auth-pass')?.value||'';
+  const name=(document.getElementById('auth-name')?.value||'').trim();
+  const errEl=document.getElementById('auth-error');
+  let err=null;
+  if(S.authMode==='register'){
+    if(!name) err='Informe seu nome.';
+    else if(!email||!email.includes('@')) err='E-mail inválido.';
+    else err=await register(name,email,pass);
+  } else {
+    if(!email) err='Informe seu e-mail.';
+    else err=await login(email,pass);
+  }
+  if(err){
+    errEl.textContent=err; errEl.classList.remove('hidden');
+    if(btn){btn.disabled=false;btn.textContent=S.authMode==='login'?'Entrar na conta':'Criar conta grátis';}
+    return;
+  }
+  toast('Bem-vindo(a), '+S.user.name+'! 🎉','success');
+  navigate('dashboard');
+}
+
+// ── DASHBOARD ─────────────────────────────────────
+function renderDashboard(){
+  const ud=getUserData();
+  const cl=ud.checklist||{};
+  const ct=ud.customTasks||[];
+  const done=Object.values(cl).filter(Boolean).length+ct.filter(t=>t.done).length;
+  const total=Object.keys(cl).length+ct.length;
+  const pct=total?Math.round(done/total*100):0;
+  const fin=ud.financial||{};
+  const totalFin=(+fin.frete||0)+(+fin.passagem||0)+(+fin.bagagem||0)+(+fin.caucao||0)+(+fin.priMes||0)+(+fin.mobilia||0)+(+fin.taxaVisto||0)+(+fin.traducao||0)+(+fin.apostila||0)+(+fin.outros||0);
+  const d=Math.ceil((Date.now()-(ud.plan?.start||Date.now()))/(1000*60*60*24));
+  const tl=Math.max(0,7-d);
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Olá, ${S.user.name.split(' ')[0]}! 👋</h1><p>Resumo da sua mudança</p></div>
+  ${tl>0?`<div class="info-box mb8">⏳ <strong>Trial gratuito:</strong> ${tl} dias restantes. <a href="#" onclick="navigate('profile');return false" style="color:var(--primary);font-weight:600">Ver planos →</a></div>`:''}
+  <div class="grid4" style="margin-bottom:24px">
+    <div class="stat-card"><div class="label">Progresso geral</div><div class="value">${pct}%</div><div class="progress-bar mt8"><div class="progress-bar-fill" style="width:${pct}%"></div></div><div class="sub">${done} de ${total} tarefas</div></div>
+    <div class="stat-card"><div class="label">Orçamento estimado</div><div class="value" style="font-size:20px">${totalFin>0?fmt(totalFin):'—'}</div><div class="sub">Total previsto</div></div>
+    <div class="stat-card"><div class="label">Destino</div><div class="value" style="font-size:22px">${fin.destino||'—'}</div><div class="sub">${fin.descricao||'Não definido'}</div></div>
+    <div class="stat-card"><div class="label">Documentos</div><div class="value">9 países</div><div class="sub">Guia atualizado 2024</div></div>
+  </div>
+  <h3 style="font-size:16px;font-weight:700;color:var(--g800);margin-bottom:16px">Acesso rápido</h3>
+  <div class="grid4" style="margin-bottom:32px">
+    <div class="quick-action" onclick="navigate('checklist')"><span class="icon">✅</span><span class="label">Meu Checklist</span><span style="font-size:12px;color:var(--g500)">${done} feitos</span></div>
+    <div class="quick-action" onclick="navigate('financial')"><span class="icon">💰</span><span class="label">Financeiro</span><span style="font-size:12px;color:var(--g500)">${totalFin>0?fmt(totalFin):'Calcular'}</span></div>
+    <div class="quick-action" onclick="navigate('documents')"><span class="icon">📄</span><span class="label">Documentos</span><span style="font-size:12px;color:var(--g500)">9 países</span></div>
+    <div class="quick-action" onclick="navigate('compare')"><span class="icon">⚖️</span><span class="label">Comparar Países</span><span style="font-size:12px;color:var(--g500)">Novo</span></div>
+  </div>
+  <div class="info-box">☁️ <strong>Dados na nuvem:</strong> suas informações ficam salvas e sincronizadas em todos os seus dispositivos via Supabase.</div>`;
+}
+
+// ── CHECKLIST ──────────────────────────────────────
+function toggleTask(id,val){
+  const ud=getUserData(); if(!ud.checklist) ud.checklist={};
+  ud.checklist[id]=val; setUserData(ud); renderChecklistPage();
+}
+function toggleCustomTask(id,val){
+  const ud=getUserData(); const t=(ud.customTasks||[]).find(t=>t.id===id);
+  if(t){t.done=val; setUserData(ud); renderChecklistPage();}
+}
+function showAddForm(pk){ document.getElementById('add-form-'+pk).classList.remove('hidden'); document.getElementById('add-btn-'+pk).classList.add('hidden'); setTimeout(()=>{const e=document.getElementById('new-task-'+pk);if(e)e.focus();},50); }
+function hideAddForm(pk){ document.getElementById('add-form-'+pk).classList.add('hidden'); document.getElementById('add-btn-'+pk).classList.remove('hidden'); }
+function addCustomTask(phase,pk){
+  const input=document.getElementById('new-task-'+pk); const label=(input?.value||'').trim();
+  if(!label){if(input)input.focus();return;}
+  const ud=getUserData(); if(!ud.customTasks) ud.customTasks=[];
+  ud.customTasks.push({id:'c_'+Date.now(),phase,label,done:false});
+  setUserData(ud); renderChecklistPage(); toast('Tarefa adicionada!','success');
+}
+function deleteCustomTask(id){
+  if(!confirm('Remover esta tarefa?')) return;
+  const ud=getUserData(); ud.customTasks=(ud.customTasks||[]).filter(t=>t.id!==id);
+  setUserData(ud); renderChecklistPage(); toast('Tarefa removida.','');
+}
+function togglePhase(id){ const el=document.getElementById(id); if(el) el.classList.toggle('hidden'); }
+
+function renderChecklistPage(){
+  const ud=getUserData(); const cl=ud.checklist||{}; const ct=ud.customTasks||[];
+  const done=Object.values(cl).filter(Boolean).length+ct.filter(t=>t.done).length;
+  const total=Object.keys(cl).length+ct.length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header flex justify-between items-center">
+    <div><h1>Meu Checklist ✅</h1><p>${done} de ${total} tarefas (${pct}%)</p></div>
+    <button class="btn btn-sm btn-secondary" onclick="resetChecklist()">🔄 Reiniciar</button>
+  </div>
+  <div class="progress-bar mb8" style="height:12px"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+  <p class="text-sm text-g500 mb16">${pct===100?'🎉 Todas as tarefas concluídas!':pct>=50?'🔥 Você está na metade!':'💪 Continue assim!'}</p>
+  ${CHECKLIST_TEMPLATE.map(phase=>{
+    const pk=phase.phase.replace(/\W/g,'_');
+    const phBase=phase.items.filter(i=>cl[i.id]).length;
+    const custItems=ct.filter(t=>t.phase===phase.phase);
+    const phTotal=phase.items.length+custItems.length;
+    const phDone=phBase+custItems.filter(t=>t.done).length;
+    const phPct=phTotal>0?Math.round(phDone/phTotal*100):0;
+    return `<div class="phase-block">
+      <div class="phase-header" onclick="togglePhase('ph_${pk}')">
+        <div class="phase-title"><span style="font-size:20px">${phase.icon}</span><span>${phase.phase}</span>
+          <span class="badge badge-${phPct===100?'success':phPct>0?'warning':'gray'}">${phDone}/${phTotal}</span></div>
+        <span style="color:var(--g400);font-size:12px">▼</span>
+      </div>
+      <div id="ph_${pk}" class="phase-body">
+        ${phase.items.map(item=>`<div class="check-item">
+          <input type="checkbox" id="chk_${item.id}" ${cl[item.id]?'checked':''} onchange="toggleTask('${item.id}',this.checked)">
+          <div class="check-text"><label class="check-label${cl[item.id]?' done':''}" for="chk_${item.id}">${item.label}</label>
+            ${item.desc?`<div class="check-desc">${item.desc}</div>`:''}</div></div>`).join('')}
+        ${custItems.map(item=>`<div class="check-item" style="background:#FEFCE8">
+          <input type="checkbox" id="chk_${item.id}" ${item.done?'checked':''} onchange="toggleCustomTask('${item.id}',this.checked)">
+          <div class="check-text" style="flex:1"><label class="check-label${item.done?' done':''}" for="chk_${item.id}">${item.label}</label>
+            <div class="check-desc">⭐ Minha tarefa</div></div>
+          <button onclick="deleteCustomTask('${item.id}')" style="background:none;border:none;cursor:pointer;color:var(--g400);font-size:18px;padding:0 8px">✕</button></div>`).join('')}
+        <div class="add-item-row">
+          <div id="add-form-${pk}" class="hidden"><div style="display:flex;gap:8px;align-items:center">
+            <input class="input" id="new-task-${pk}" placeholder="Descreva sua tarefa..." style="flex:1"
+                   onkeydown="if(event.key==='Enter') addCustomTask('${phase.phase}','${pk}')">
+            <button class="btn btn-success btn-sm" onclick="addCustomTask('${phase.phase}','${pk}')">Salvar</button>
+            <button class="btn btn-secondary btn-sm" onclick="hideAddForm('${pk}')">Cancelar</button></div></div>
+          <button id="add-btn-${pk}" class="btn btn-ghost btn-sm" onclick="showAddForm('${pk}')" style="color:var(--primary);font-size:13px">＋ Adicionar minha tarefa</button>
+        </div>
+      </div></div>`;
+  }).join('')}`;
+}
+
+function resetChecklist(){
+  if(!confirm('Reiniciar? Tarefas personalizadas serão mantidas.')) return;
+  const ud=getUserData(); const cl={};
+  CHECKLIST_TEMPLATE.forEach(p=>p.items.forEach(i=>cl[i.id]=false));
+  if(ud.customTasks) ud.customTasks.forEach(t=>t.done=false);
+  ud.checklist=cl; setUserData(ud); renderChecklistPage(); toast('Checklist reiniciado.','');
+}
+
+// ── FINANCIAL ─────────────────────────────────────
+function saveFinancial(){
+  const ud=getUserData(); if(!ud.financial) ud.financial={};
+  ['frete','passagem','bagagem','caucao','priMes','mobilia','taxaVisto','traducao','apostila','outros','rendaMensal','custoVida','reserva'].forEach(f=>{
+    const el=document.getElementById('fin_'+f); if(el) ud.financial[f]=parseFloat(el.value)||0;
+  });
+  ['destino','descricao'].forEach(f=>{ const el=document.getElementById('fin_'+f); if(el) ud.financial[f]=el.value; });
+  setUserData(ud); renderFinancialResult(ud.financial); toast('Salvo!','success');
+}
+
+function renderFinancialResult(fin){
+  const el=document.getElementById('fin-result'); if(!el) return;
+  const move=(+fin.frete||0)+(+fin.passagem||0)+(+fin.bagagem||0);
+  const house=(+fin.caucao||0)+(+fin.priMes||0)+(+fin.mobilia||0);
+  const docs=(+fin.taxaVisto||0)+(+fin.traducao||0)+(+fin.apostila||0)+(+fin.outros||0);
+  const init=move+house+docs;
+  const reserva=(+fin.custoVida||0)*(+fin.reserva||3);
+  const grand=init+reserva;
+  el.innerHTML=`<div class="result-card"><div style="font-size:13px;opacity:.7">TOTAL ESTIMADO</div><div class="big">${fmt(grand)}</div><div style="font-size:13px;opacity:.7">${fin.reserva||3} meses de reserva incluídos</div></div>
+  <div class="grid3"><div class="card card-sm text-center"><div style="font-size:22px">🚛</div><div style="font-size:12px;color:var(--g500);margin-top:4px">Transporte e Viagem</div><div style="font-size:20px;font-weight:700;margin-top:4px">${fmt(move)}</div></div>
+  <div class="card card-sm text-center"><div style="font-size:22px">🏠</div><div style="font-size:12px;color:var(--g500);margin-top:4px">Moradia Inicial</div><div style="font-size:20px;font-weight:700;margin-top:4px">${fmt(house)}</div></div>
+  <div class="card card-sm text-center"><div style="font-size:22px">📄</div><div style="font-size:12px;color:var(--g500);margin-top:4px">Documentação</div><div style="font-size:20px;font-weight:700;margin-top:4px">${fmt(docs)}</div></div></div>
+  <div class="card card-sm mt16">
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g100);font-size:14px"><span style="color:var(--g600)">Custos iniciais</span><strong>${fmt(init)}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g100);font-size:14px"><span style="color:var(--g600)">Reserva (${fin.reserva||3} meses)</span><strong>${fmt(reserva)}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;font-size:16px"><span style="font-weight:700">TOTAL NECESSÁRIO</span><strong style="color:var(--primary)">${fmt(grand)}</strong></div>
+  </div>`;
+}
+
+function renderFinancialPage(){
+  const fin=getUserData().financial||{};
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Planejamento Financeiro 💰</h1><p>Calcule exatamente quanto precisará para a mudança</p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+  <div>
+    <div class="fin-section"><h3>🎯 Destino</h3>
+      <div class="fin-row"><label>País / Cidade de destino</label><input class="input" id="fin_destino" value="${fin.destino||''}" placeholder="Ex: Lisboa, Portugal"></div>
+      <div class="fin-row"><label>Descrição rápida</label><input class="input" id="fin_descricao" value="${fin.descricao||''}" placeholder="Ex: Visto D7, família de 3"></div>
+    </div>
+    <div class="fin-section"><h3>🚛 Transporte e Viagem</h3>
+      <div class="fin-row"><label>Frete / Mudança internacional</label><input class="input" id="fin_frete" type="number" min="0" value="${fin.frete||''}"></div>
+      <div class="fin-row"><label>Passagens aéreas</label><input class="input" id="fin_passagem" type="number" min="0" value="${fin.passagem||''}"></div>
+      <div class="fin-row"><label>Bagagem extra</label><input class="input" id="fin_bagagem" type="number" min="0" value="${fin.bagagem||''}"></div>
+    </div>
+    <div class="fin-section"><h3>🏠 Moradia Inicial</h3>
+      <div class="fin-row"><label>Caução / Depósito</label><input class="input" id="fin_caucao" type="number" min="0" value="${fin.caucao||''}"></div>
+      <div class="fin-row"><label>Primeiro mês de aluguel</label><input class="input" id="fin_priMes" type="number" min="0" value="${fin.priMes||''}"></div>
+      <div class="fin-row"><label>Móveis e utensílios</label><input class="input" id="fin_mobilia" type="number" min="0" value="${fin.mobilia||''}"></div>
+    </div>
+    <div class="fin-section"><h3>📄 Documentação</h3>
+      <div class="fin-row"><label>Taxa de visto</label><input class="input" id="fin_taxaVisto" type="number" min="0" value="${fin.taxaVisto||''}"></div>
+      <div class="fin-row"><label>Tradutor juramentado</label><input class="input" id="fin_traducao" type="number" min="0" value="${fin.traducao||''}"></div>
+      <div class="fin-row"><label>Apostilamento</label><input class="input" id="fin_apostila" type="number" min="0" value="${fin.apostila||''}"></div>
+      <div class="fin-row"><label>Outros (seguro, taxas)</label><input class="input" id="fin_outros" type="number" min="0" value="${fin.outros||''}"></div>
+    </div>
+    <div class="fin-section"><h3>🛡️ Reserva de Emergência</h3>
+      <div class="fin-row"><label>Custo de vida mensal no destino</label><input class="input" id="fin_custoVida" type="number" min="0" value="${fin.custoVida||''}"></div>
+      <div class="fin-row"><label>Meses de reserva</label>
+        <select class="input" id="fin_reserva" style="max-width:160px">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${(fin.reserva||3)==n?'selected':''}>${n} ${n===1?'mês':'meses'}</option>`).join('')}</select></div>
+      <div class="info-box" style="margin-top:8px">💡 Recomendamos 3 a 6 meses de reserva para imprevistos.</div>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="saveFinancial()">💾 Calcular e salvar</button>
+  </div>
+  <div id="fin-result"></div></div>`;
+  renderFinancialResult(fin);
+}
+
+// ── DOCUMENTS ─────────────────────────────────────
+function renderDocumentsPage(){
+  const c=COUNTRIES[S.selectedCountry];
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Guia de Documentos 📄</h1><p>Selecione o país de destino:</p></div>
+  <div class="country-selector">${Object.entries(COUNTRIES).map(([k,v])=>`<div class="country-btn ${k===S.selectedCountry?'selected':''}" onclick="S.selectedCountry='${k}';renderDocumentsPage()"><div class="flag">${v.flag}</div><div class="name">${v.name}</div></div>`).join('')}</div>
+  <div class="card mb16"><div class="flex items-center gap16 flex-wrap">
+    <div style="font-size:48px">${c.flag}</div>
+    <div><h2 style="font-size:22px;font-weight:800">${c.name}</h2>
+      <div class="flex gap12 flex-wrap mt8"><span class="badge badge-gray">💱 ${c.currency}</span><span class="badge badge-gray">🗣️ ${c.lang}</span><span class="badge badge-success">💰 ${c.costRange}</span></div>
+    </div>
+  </div></div>
+  <div class="info-box">💡 ${c.tip}</div>
+  <div class="card mb16"><h3 style="font-size:15px;font-weight:700;margin-bottom:12px">🛂 Tipos de visto</h3>
+    <div class="flex gap8 flex-wrap">${c.visaTypes.map(v=>`<span class="badge badge-primary">📋 ${v}</span>`).join('')}</div></div>
+  ${Object.entries(c.docs).map(([cat,items])=>`<div class="doc-category"><h4>${cat}</h4>
+    ${items.map(d=>`<div class="doc-item"><div style="font-size:20px;flex-shrink:0">${d.icon}</div>
+      <div style="flex:1"><div class="doc-name">${d.name}</div><div class="doc-note">${d.note}</div></div>
+      <div style="flex-shrink:0;margin-left:auto"><span class="badge ${d.priority==='Essencial'?'badge-danger':d.priority==='Se aplicável'?'badge-warning':'badge-success'}">${d.priority}</span></div>
+    </div>`).join('')}</div>`).join('')}`;
+}
+
+// ── CITIES ────────────────────────────────────────
+function renderCitiesPage(){
+  const f=S.cityFilters;
+  let cities=CITY_DB;
+  if(f.country) cities=cities.filter(c=>c.country===f.country);
+  if(f.budget==='low') cities=cities.filter(c=>c.costVal>=3);
+  if(f.budget==='high') cities=cities.filter(c=>c.costVal<=2);
+  if(f.climate==='hot') cities=cities.filter(c=>c.climateVal>=4);
+  if(f.climate==='cold') cities=cities.filter(c=>c.climateVal<=2);
+  if(f.climate==='temperate') cities=cities.filter(c=>c.climateVal===3);
+  if(f.jobs==='high') cities=cities.filter(c=>c.jobsVal>=4);
+  if(f.br==='high') cities=cities.filter(c=>c.brVal>=4);
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Explorar Cidades 🏙️</h1><p>Encontre sua cidade ideal</p></div>
+  <div class="pref-section"><h3>🌍 País</h3><div class="tag-group">
+    <span class="tag ${!f.country?'selected':''}" onclick="S.cityFilters.country=null;renderCitiesPage()">🌍 Todos</span>
+    ${Object.entries(COUNTRIES).map(([k,v])=>`<span class="tag ${f.country===k?'selected':''}" onclick="S.cityFilters.country='${k}';renderCitiesPage()">${v.flag} ${v.name}</span>`).join('')}
+  </div></div>
+  <div class="grid3">
+    <div class="pref-section"><h3>💰 Orçamento</h3><div class="tag-group">
+      <span class="tag ${!f.budget?'selected':''}" onclick="S.cityFilters.budget=null;renderCitiesPage()">Todos</span>
+      <span class="tag ${f.budget==='low'?'selected':''}" onclick="S.cityFilters.budget='low';renderCitiesPage()">💚 Menor custo</span>
+      <span class="tag ${f.budget==='high'?'selected':''}" onclick="S.cityFilters.budget='high';renderCitiesPage()">💎 Premium</span>
+    </div></div>
+    <div class="pref-section"><h3>🌤️ Clima</h3><div class="tag-group">
+      <span class="tag ${!f.climate?'selected':''}" onclick="S.cityFilters.climate=null;renderCitiesPage()">Todos</span>
+      <span class="tag ${f.climate==='hot'?'selected':''}" onclick="S.cityFilters.climate='hot';renderCitiesPage()">☀️ Quente</span>
+      <span class="tag ${f.climate==='temperate'?'selected':''}" onclick="S.cityFilters.climate='temperate';renderCitiesPage()">🌤️ Ameno</span>
+      <span class="tag ${f.climate==='cold'?'selected':''}" onclick="S.cityFilters.climate='cold';renderCitiesPage()">❄️ Frio</span>
+    </div></div>
+    <div class="pref-section"><h3>Outros filtros</h3><div class="tag-group">
+      <span class="tag ${f.jobs==='high'?'selected':''}" onclick="S.cityFilters.jobs=S.cityFilters.jobs==='high'?null:'high';renderCitiesPage()">💼 Alto emprego</span>
+      <span class="tag ${f.br==='high'?'selected':''}" onclick="S.cityFilters.br=S.cityFilters.br==='high'?null:'high';renderCitiesPage()">🇧🇷 Comunidade BR</span>
+    </div></div>
+  </div>
+  <p style="font-size:13px;color:var(--g500);margin-bottom:16px">${cities.length} cidade${cities.length!==1?'s':''} encontrada${cities.length!==1?'s':''}</p>
+  <div class="grid3">${cities.map(c=>`<div class="city-card">
+    <div class="city-card-header"><div style="font-size:28px">${c.flag}</div><h3>${c.city}</h3><div class="country-tag">${COUNTRIES[c.country]?.name||c.country}</div></div>
+    <div class="city-card-body">
+      <p style="font-size:13px;color:var(--g600);margin-bottom:12px;line-height:1.4">${c.desc}</p>
+      <div class="city-metric"><span class="lbl">💰 Custo</span><span class="val">${c.cost}</span></div>
+      <div class="city-metric"><span class="lbl">🌤️ Clima</span><span class="val">${c.climate}</span></div>
+      <div class="city-metric"><span class="lbl">💼 Mercado</span><span class="val">${c.jobs}</span></div>
+      <div class="city-metric"><span class="lbl">🇧🇷 Comunidade BR</span><span class="val">${c.br_community}</span></div>
+      <div class="city-metric"><span class="lbl">📅 Custo mensal</span><span class="val" style="color:var(--primary)">${c.monthly}</span></div>
+      <div class="city-tags-row">${c.tags.map(t=>`<span class="city-tag">${t}</span>`).join('')}</div>
+    </div></div>`).join('')}</div>
+  ${cities.length===0?`<div style="text-align:center;padding:60px;color:var(--g500)"><div style="font-size:48px">🔍</div><p class="mt8">Nenhuma cidade com esses filtros.</p><button class="btn btn-secondary mt16" onclick="S.cityFilters={};renderCitiesPage()">Limpar filtros</button></div>`:''}`;
+}
+
+// ── COMPARATOR ────────────────────────────────────
+function renderComparatorPage(){
+  const [k1,k2]=S.compareCountries||['portugal','germany'];
+  const c1=COUNTRIES[k1], c2=COUNTRIES[k2];
+  function bar(v){const p=Math.round(v/5*100);return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:8px;background:var(--g200);border-radius:999px;overflow:hidden"><div style="width:${p}%;height:100%;background:var(--primary);border-radius:999px"></div></div><span style="font-size:13px;font-weight:600;width:16px">${v}</span></div>`;}
+  const s1=c1.qol+c1.jobs+c1.community+c1.climate, s2=c2.qol+c2.jobs+c2.community+c2.climate;
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Comparar Países ⚖️</h1><p>Compare dois países lado a lado.</p></div>
+  <div class="card mb24"><div class="grid2" style="gap:24px">
+    <div class="input-group"><label>País 1</label><select class="input" onchange="S.compareCountries[0]=this.value;renderComparatorPage()">${Object.entries(COUNTRIES).map(([k,v])=>`<option value="${k}" ${k===k1?'selected':''}>${v.flag} ${v.name}</option>`).join('')}</select></div>
+    <div class="input-group"><label>País 2</label><select class="input" onchange="S.compareCountries[1]=this.value;renderComparatorPage()">${Object.entries(COUNTRIES).map(([k,v])=>`<option value="${k}" ${k===k2?'selected':''}>${v.flag} ${v.name}</option>`).join('')}</select></div>
+  </div></div>
+  <div class="grid2 mb24">
+    <div class="card text-center" style="border:2px solid ${s1>=s2?'var(--secondary)':'var(--g200)'}">
+      <div style="font-size:52px">${c1.flag}</div><h2 style="font-size:22px;font-weight:800;margin-top:8px">${c1.name}</h2>
+      ${s1>=s2?`<div class="badge badge-success mt8">🏆 Melhor pontuação</div>`:`<div class="badge badge-gray mt8">Pontuação: ${s1}/20</div>`}
+      <p style="font-size:13px;color:var(--g500);margin-top:12px;line-height:1.5">${c1.tip.substring(0,120)}...</p>
+    </div>
+    <div class="card text-center" style="border:2px solid ${s2>s1?'var(--secondary)':'var(--g200)'}">
+      <div style="font-size:52px">${c2.flag}</div><h2 style="font-size:22px;font-weight:800;margin-top:8px">${c2.name}</h2>
+      ${s2>s1?`<div class="badge badge-success mt8">🏆 Melhor pontuação</div>`:`<div class="badge badge-gray mt8">Pontuação: ${s2}/20</div>`}
+      <p style="font-size:13px;color:var(--g500);margin-top:12px;line-height:1.5">${c2.tip.substring(0,120)}...</p>
+    </div>
+  </div>
+  <div class="card mb16"><h3 style="font-size:16px;font-weight:700;margin-bottom:16px">Comparação detalhada</h3>
+  <table style="width:100%;border-collapse:collapse">
+    <thead><tr style="border-bottom:2px solid var(--g200)">
+      <th style="text-align:left;padding:10px 8px;font-size:13px;color:var(--g500);width:35%">Critério</th>
+      <th style="text-align:center;padding:10px 8px;font-size:14px;font-weight:700;width:32.5%">${c1.flag} ${c1.name}</th>
+      <th style="text-align:center;padding:10px 8px;font-size:14px;font-weight:700;width:32.5%">${c2.flag} ${c2.name}</th>
+    </tr></thead>
+    <tbody>
+      ${[['🌟 Qualidade de vida',c1.qol,c2.qol,'bar'],['💼 Mercado de trabalho',c1.jobs,c2.jobs,'bar'],['🇧🇷 Comunidade brasileira',c1.community,c2.community,'bar'],['☀️ Clima',c1.climate,c2.climate,'bar'],['💰 Custo de vida',c1.costRange,c2.costRange,'text'],['🗣️ Idioma',c1.lang,c2.lang,'text'],['💱 Moeda',c1.currency,c2.currency,'text']].map(([lbl,v1,v2,type])=>`
+      <tr style="border-bottom:1px solid var(--g100)">
+        <td style="padding:12px 8px;font-size:13px;color:var(--g600)">${lbl}</td>
+        <td style="padding:12px 8px;text-align:center">${type==='bar'?`<div style="max-width:140px;margin:0 auto">${bar(v1)}</div>`:`<span class="badge badge-gray" style="font-size:12px">${v1}</span>`}</td>
+        <td style="padding:12px 8px;text-align:center">${type==='bar'?`<div style="max-width:140px;margin:0 auto">${bar(v2)}</div>`:`<span class="badge badge-gray" style="font-size:12px">${v2}</span>`}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+  <div class="grid2 mt16">
+    <button class="btn btn-outline btn-full" onclick="S.selectedCountry='${k1}';navigate('documents')">📄 Ver documentos — ${c1.name}</button>
+    <button class="btn btn-outline btn-full" onclick="S.selectedCountry='${k2}';navigate('documents')">📄 Ver documentos — ${c2.name}</button>
+  </div>`;
+}
+
+// ── PROFILE ───────────────────────────────────────
+function renderProfilePage(){
+  const ud=getUserData();
+  const d=Math.ceil((Date.now()-(ud.plan?.start||Date.now()))/(1000*60*60*24));
+  const tl=Math.max(0,7-d);
+  document.getElementById('main-content').innerHTML=`
+  <div class="page-header"><h1>Meu Perfil 👤</h1></div>
+  <div class="grid2">
+    <div>
+      <div class="card mb16"><div class="flex items-center gap16">
+        <div class="avatar" style="width:56px;height:56px;font-size:22px">${S.user.name[0].toUpperCase()}</div>
+        <div><div style="font-size:18px;font-weight:700">${S.user.name}</div><div style="font-size:14px;color:var(--g500)">${S.user.email}</div></div>
+      </div><div class="divider"></div>
+      <button class="btn btn-danger btn-sm" onclick="logout()">🚪 Sair da conta</button></div>
+      <div class="plan-card mb16"><h3>Seu plano atual</h3><div style="font-size:28px;font-weight:800;margin-top:4px">${tl>0?'Trial Gratuito':'Free'}</div>
+        ${tl>0?`<p style="font-size:13px;opacity:.8;margin-top:8px">${tl} dias restantes</p>`:''}
+      </div>
+      <div class="info-box">☁️ <strong>Backend:</strong> Supabase — seus dados ficam salvos na nuvem e sincronizados em todos os dispositivos.</div>
+    </div>
+    <div><div class="card"><h3 style="font-size:16px;font-weight:700;margin-bottom:16px">🚀 Fazer Upgrade</h3>
+      ${[{n:'Pro Mensal',p:'R$47/mês',f:['Tudo desbloqueado','Suporte WhatsApp','Atualizações legislação']},
+         {n:'Pro Anual',p:'R$397/ano',f:['Tudo do Pro','Economize R$167/ano']},
+         {n:'Família',p:'R$97/mês',f:['5 membros','1h consultoria/mês']}].map(pl=>`
+      <div style="border:2px solid var(--g200);border-radius:var(--r);padding:14px;margin-bottom:10px"><div class="flex justify-between items-center">
+        <div><div style="font-weight:700">${pl.n}</div><div style="font-size:13px;color:var(--g500)">${pl.f[0]}</div></div>
+        <div style="text-align:right"><div style="font-weight:700;color:var(--primary)">${pl.p}</div>
+        <button class="btn btn-primary btn-sm mt4" onclick="toast('Entre em contato via WhatsApp para assinar!','')">Assinar</button></div>
+      </div></div>`).join('')}
+    </div></div>
+  </div>`;
+}
+
+// ── MAIN RENDER ───────────────────────────────────
+function render(){
+  const inApp=S.user&&S.page!=='landing'&&S.page!=='auth';
+  document.getElementById('page-landing').classList.toggle('hidden',S.page!=='landing');
+  document.getElementById('page-auth').classList.toggle('hidden',S.page!=='auth');
+  document.getElementById('app-layout').classList.toggle('hidden',!inApp);
+  document.getElementById('bottom-nav').classList.toggle('hidden',!inApp);
+  renderNav();
+  if(S.page==='landing') renderLanding();
+  else if(S.page==='auth') renderAuth();
+  else if(inApp){
+    document.querySelectorAll('.sidebar-link[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===S.page));
+    document.querySelectorAll('.bottom-nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===S.page));
+    if(S.page==='dashboard') renderDashboard();
+    else if(S.page==='checklist') renderChecklistPage();
+    else if(S.page==='financial') renderFinancialPage();
+    else if(S.page==='documents') renderDocumentsPage();
+    else if(S.page==='cities') renderCitiesPage();
+    else if(S.page==='compare') renderComparatorPage();
+    else if(S.page==='profile') renderProfilePage();
+  }
+}
+
+// ── EVENTS ────────────────────────────────────────
+document.addEventListener('click',e=>{
+  const link=e.target.closest('[data-page]');
+  if(link&&link.dataset.page){ e.preventDefault(); navigate(link.dataset.page); }
+});
+document.getElementById('logout-btn').addEventListener('click',logout);
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&S.page==='auth') submitAuth(); });
+
+// ── INIT ──────────────────────────────────────────
+async function init(){
+  showLoading();
+  try {
+    const has=await checkSession();
+    if(has) S.page='dashboard';
+  } catch(e){ console.warn('Session check error:',e); }
+  hideLoading();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
